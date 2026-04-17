@@ -3,13 +3,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Header, Footer } from "@/components/layout";
 import { ArticleCard } from "@/components/article";
-import { ReadingProgress, ShareButtons, BookmarkButton } from "@/components/reader";
+import { ReadingProgress, ShareButtons, BookmarkButton, AudioPlayer } from "@/components/reader";
 import { OrnamentDivider } from "@/components/ui";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { Clock, ArrowLeft } from "lucide-react";
 import type { ArticleWithAuthor } from "@/types/database";
-import { getMockArticleBySlug, getMockRelatedArticles } from "@/lib/mock-data";
+import { getMockArticleBySlug, mockArticles } from "@/lib/mock-data";
+import { getRelatedArticles } from "@/lib/related";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -106,23 +107,6 @@ const mockArticle: ArticleWithAuthor = {
     },
 };
 
-const relatedArticles: ArticleWithAuthor[] = [
-    {
-        ...mockArticle,
-        id: "2",
-        title: "Osmanische Architektur: Die verborgenen Schätze Istanbuls",
-        slug: "osmanische-architektur-istanbul",
-        featured_image_url: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=800&h=500&fit=crop",
-    },
-    {
-        ...mockArticle,
-        id: "3",
-        title: "Kulturelles Erbe: Wie historische Stätten bewahrt werden",
-        slug: "kulturelles-erbe-bewahrung",
-        featured_image_url: "https://images.unsplash.com/photo-1589561454226-796a8aa89b05?w=800&h=500&fit=crop",
-    },
-];
-
 function calculateReadTime(content: string): number {
     const wordsPerMinute = 200;
     const words = content.replace(/<[^>]*>/g, "").split(/\s+/).length;
@@ -135,6 +119,7 @@ export default function ArticlePage() {
         : "";
 
     const readTime = calculateReadTime(mockArticle.content || "");
+    const relatedArticles = getRelatedArticles(mockArticle, mockArticles, 3);
 
     return (
         <div className="min-h-screen bg-background">
@@ -246,6 +231,9 @@ export default function ArticlePage() {
 
                     {/* Article Content */}
                     <div data-article-body className="bg-white rounded-lg shadow-lg p-6 md:p-10 mb-8">
+                        <div className="mb-6">
+                            <AudioPlayer html={mockArticle.content ?? ""} title={mockArticle.title} lang="de-DE" />
+                        </div>
                         <div
                             className="article-content prose prose-lg max-w-none"
                             dangerouslySetInnerHTML={{ __html: mockArticle.content || "" }}
