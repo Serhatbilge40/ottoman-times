@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Header, Footer } from "@/components/layout";
 import { ArticleCard } from "@/components/article";
 import { ReadingProgress, ShareButtons, BookmarkButton, AudioPlayer } from "@/components/reader";
+import { LikeButtons, Comments } from "@/components/engagement";
 import { OrnamentDivider } from "@/components/ui";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
@@ -240,6 +241,11 @@ export default function ArticlePage() {
                         />
                     </div>
 
+                    {/* Reactions */}
+                    <div className="mb-8">
+                        <LikeButtons articleId={mockArticle.id} />
+                    </div>
+
                     {/* Author Bio */}
                     {mockArticle.author && (
                         <div className="bg-muted rounded-lg p-6 mb-8">
@@ -273,6 +279,11 @@ export default function ArticlePage() {
                             </div>
                         </div>
                     )}
+
+                    {/* Comments */}
+                    <div className="mb-8">
+                        <Comments articleId={mockArticle.id} />
+                    </div>
                 </article>
 
                 {/* Related Articles */}
