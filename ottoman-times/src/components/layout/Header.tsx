@@ -119,7 +119,7 @@ export function Header() {
                                 <span className="absolute top-0 right-2 w-1.5 h-1.5 bg-ottoman-red rounded-full" />
                             </button>
                             {/* Saved Articles */}
-                            <Link href="/saved" className="px-3 hover:text-ottoman-gold transition-colors hidden sm:block">
+                            <Link href="/bookmarks" className="px-3 hover:text-ottoman-gold transition-colors hidden sm:block" aria-label="Leseliste">
                                 <Bookmark size={14} />
                             </Link>
                             {/* Subscribe Button */}

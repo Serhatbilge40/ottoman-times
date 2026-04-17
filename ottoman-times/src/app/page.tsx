@@ -1,14 +1,16 @@
+import Link from "next/link";
 import { Header, Footer } from "@/components/layout";
 import { ArticleHero, ArticleGrid, ArticleCard } from "@/components/article";
+import { NewsletterForm } from "@/components/reader/NewsletterForm";
+import { BookmarkButton } from "@/components/reader/BookmarkButton";
+import { OrnamentDivider } from "@/components/ui";
 import type { ArticleWithAuthor } from "@/types/database";
 import {
     TrendingUp,
     Clock,
     Calendar,
-    Bookmark,
     ChevronRight,
 } from "lucide-react";
-import Link from "next/link";
 
 // Mock data for demonstration
 const mockFeaturedArticle: ArticleWithAuthor = {
@@ -124,7 +126,7 @@ const mockArticles: ArticleWithAuthor[] = [
         slug: "wissenschaft-archaeologie-handelsrouten",
         excerpt: "Neue Forschungsmethoden ermöglichen erstmals die vollständige Kartierung historischer Handelsrouten.",
         content: "",
-        featured_image_url: "https://images.unsplash.com/photo-1461896836934- voices?w=800&h=500&fit=crop",
+        featured_image_url: "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&h=500&fit=crop",
         author_id: "2",
         category_id: "4",
         status: "published",
@@ -383,19 +385,7 @@ export default function HomePage() {
                             <p className="text-white/80 text-sm mb-4">
                                 Tägliche Nachrichten und exklusive Analysen direkt in Ihrem Postfach.
                             </p>
-                            <form className="space-y-3">
-                                <input
-                                    type="email"
-                                    placeholder="Ihre E-Mail-Adresse"
-                                    className="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white placeholder:text-white/50 focus:outline-none focus:border-ottoman-gold text-sm"
-                                />
-                                <button
-                                    type="submit"
-                                    className="w-full btn-gold text-sm"
-                                >
-                                    Kostenlos abonnieren
-                                </button>
-                            </form>
+                            <NewsletterForm variant="dark" />
                         </div>
 
                         {/* Editor's Pick */}
@@ -414,9 +404,16 @@ export default function HomePage() {
                                 </p>
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs text-muted-foreground coffee-icon">12 Min.</span>
-                                    <button className="p-2 hover:bg-muted rounded-full transition-colors">
-                                        <Bookmark size={16} />
-                                    </button>
+                                    <BookmarkButton
+                                        variant="icon"
+                                        article={{
+                                            id: "editors-pick-gardens",
+                                            slug: "vergessene-gaerten-sultan",
+                                            title: "Die vergessenen Gärten des Sultans: Eine Reise durch die Geschichte",
+                                            excerpt: "Ein faszinierender Einblick in die Gartenkultur des Osmanischen Reiches.",
+                                            categoryName: "Kultur",
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -424,9 +421,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Ottoman Divider */}
-                <div className="ottoman-divider my-12">
-                    <span className="ottoman-divider-icon">✦ ☽ ✦</span>
-                </div>
+                <OrnamentDivider icon="crescent" className="my-12" />
 
                 {/* Regional Focus Section */}
                 <section>

@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer } from "@/components/layout";
 import { ArticleCard } from "@/components/article";
+import { ReadingProgress, ShareButtons, BookmarkButton } from "@/components/reader";
+import { OrnamentDivider } from "@/components/ui";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { Clock, Share2, Facebook, Twitter, Linkedin, ArrowLeft } from "lucide-react";
+import { Clock, ArrowLeft } from "lucide-react";
 import type { ArticleWithAuthor } from "@/types/database";
 
 // Mock article for demonstration
@@ -94,6 +96,7 @@ export default function ArticlePage() {
 
     return (
         <div className="min-h-screen bg-background">
+            <ReadingProgress />
             <Header />
 
             <main>
@@ -180,28 +183,27 @@ export default function ArticlePage() {
                             </div>
                         </div>
 
-                        {/* Share Buttons */}
-                        <div className="flex items-center gap-4 pt-4">
-                            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <Share2 size={16} />
-                                Teilen:
-                            </span>
-                            <div className="flex gap-2">
-                                <button className="p-2 bg-[#1877f2] text-white rounded-full hover:opacity-90 transition-opacity">
-                                    <Facebook size={16} />
-                                </button>
-                                <button className="p-2 bg-[#1da1f2] text-white rounded-full hover:opacity-90 transition-opacity">
-                                    <Twitter size={16} />
-                                </button>
-                                <button className="p-2 bg-[#0077b5] text-white rounded-full hover:opacity-90 transition-opacity">
-                                    <Linkedin size={16} />
-                                </button>
-                            </div>
+                        {/* Share + Bookmark */}
+                        <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+                            <ShareButtons
+                                title={mockArticle.title}
+                                description={mockArticle.excerpt ?? undefined}
+                            />
+                            <BookmarkButton
+                                article={{
+                                    id: mockArticle.id,
+                                    slug: mockArticle.slug,
+                                    title: mockArticle.title,
+                                    excerpt: mockArticle.excerpt,
+                                    imageUrl: mockArticle.featured_image_url,
+                                    categoryName: mockArticle.category?.name ?? null,
+                                }}
+                            />
                         </div>
                     </header>
 
                     {/* Article Content */}
-                    <div className="bg-white rounded-lg shadow-lg p-6 md:p-10 mb-8">
+                    <div data-article-body className="bg-white rounded-lg shadow-lg p-6 md:p-10 mb-8">
                         <div
                             className="article-content prose prose-lg max-w-none"
                             dangerouslySetInnerHTML={{ __html: mockArticle.content || "" }}
@@ -245,9 +247,7 @@ export default function ArticlePage() {
 
                 {/* Related Articles */}
                 <section className="max-w-7xl mx-auto px-4 py-12">
-                    <div className="ottoman-divider mb-8">
-                        <span className="ottoman-divider-icon">✦</span>
-                    </div>
+                    <OrnamentDivider icon="star" className="mb-8" />
                     <h2 className="font-serif text-2xl font-bold mb-6">
                         Ähnliche Artikel
                     </h2>
