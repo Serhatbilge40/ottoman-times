@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useTheme } from "@/components/ThemeProvider";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import {
     Menu,
     X,
@@ -12,7 +13,6 @@ import {
     Sun,
     ChevronDown,
     Bell,
-    Globe,
     Bookmark,
     TrendingUp,
 } from "lucide-react";
@@ -93,17 +93,8 @@ export function Header() {
                         </div>
                         <div className="flex items-center divide-x divide-white/20">
                             {/* Language Selector */}
-                            <div className="px-3 relative group">
-                                <button className="flex items-center gap-1 hover:text-ottoman-gold transition-colors">
-                                    <Globe size={12} />
-                                    <span>DE</span>
-                                    <ChevronDown size={10} />
-                                </button>
-                                <div className="absolute right-0 top-full mt-1 bg-white text-charcoal rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 min-w-[100px]">
-                                    <button className="block w-full px-4 py-2 text-left hover:bg-muted text-xs">Deutsch</button>
-                                    <button className="block w-full px-4 py-2 text-left hover:bg-muted text-xs">Türkçe</button>
-                                    <button className="block w-full px-4 py-2 text-left hover:bg-muted text-xs">English</button>
-                                </div>
+                            <div className="px-3 flex items-center">
+                                <LanguageSwitcher variant="compact" />
                             </div>
                             {/* Dark Mode Toggle */}
                             <button
