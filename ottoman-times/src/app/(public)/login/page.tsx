@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signInAction } from "@/app/admin/auth-actions";
+import { publicLoginAction } from "../auth-actions";
 import { LogIn } from "lucide-react";
 
 export const metadata = {
@@ -27,7 +27,7 @@ export default function LoginPage({
                     </div>
                 )}
 
-                <form action={signInAction} className="space-y-3">
+                <form action={publicLoginAction} className="space-y-3">
                     <input type="hidden" name="redirect" value={searchParams?.redirect ?? "/account"} />
                     <label className="block">
                         <span className="text-sm font-medium">E-Mail</span>

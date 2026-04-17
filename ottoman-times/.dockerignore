@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+npm-debug.log
+.env.local
+.env.*.local
+tests/e2e/playwright-report
+tests/e2e/test-results
+coverage
+README.md

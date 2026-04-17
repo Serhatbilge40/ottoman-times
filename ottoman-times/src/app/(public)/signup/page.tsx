@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signUpAction } from "@/app/admin/auth-actions";
+import { publicSignupAction } from "../auth-actions";
 import { UserPlus } from "lucide-react";
 
 export const metadata = {
@@ -30,7 +30,7 @@ export default function SignupPage({
                     </div>
                 )}
 
-                <form action={signUpAction} className="space-y-3">
+                <form action={publicSignupAction} className="space-y-3">
                     <label className="block">
                         <span className="text-sm font-medium">Vollständiger Name</span>
                         <input name="full_name" required className="mt-1 w-full rounded border border-border px-3 py-2" />

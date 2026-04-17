@@ -88,7 +88,7 @@ export async function signUpAction(formData: FormData): Promise<AuthResult> {
             id: data.user.id,
             full_name: fullName,
             role: "reader",
-        });
+        } as never);
     }
     revalidatePath("/", "layout");
     redirect("/account");
