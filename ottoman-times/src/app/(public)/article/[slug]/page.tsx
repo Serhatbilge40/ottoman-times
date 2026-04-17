@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Header, Footer } from "@/components/layout";
 import { ArticleCard } from "@/components/article";
 import { ReadingProgress, ShareButtons, BookmarkButton } from "@/components/reader";
@@ -8,6 +9,47 @@ import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { Clock, ArrowLeft } from "lucide-react";
 import type { ArticleWithAuthor } from "@/types/database";
+import { getMockArticleBySlug, getMockRelatedArticles } from "@/lib/mock-data";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+    const { slug } = await params;
+    const article = getMockArticleBySlug(slug) ?? mockArticle;
+    const title = article.seo_title ?? article.title;
+    const description = article.seo_description ?? article.excerpt ?? undefined;
+    const url = `${SITE_URL}/article/${article.slug}`;
+    const image = article.featured_image_url ?? undefined;
+
+    return {
+        title,
+        description,
+        alternates: { canonical: url },
+        openGraph: {
+            type: "article",
+            title,
+            description,
+            url,
+            siteName: "Ottoman Times",
+            locale: "de_DE",
+            images: image ? [{ url: image, width: 1200, height: 630, alt: article.title }] : undefined,
+            publishedTime: article.published_at ?? undefined,
+            modifiedTime: article.updated_at ?? undefined,
+            authors: article.author?.full_name ? [article.author.full_name] : undefined,
+            section: article.category?.name ?? undefined,
+        },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+            images: image ? [image] : undefined,
+        },
+    };
+}
 
 // Mock article for demonstration
 const mockArticle: ArticleWithAuthor = {
