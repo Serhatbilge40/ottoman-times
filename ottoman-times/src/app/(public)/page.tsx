@@ -117,7 +117,7 @@ const mockArticles: ArticleWithAuthor[] = [
         slug: "sportliche-hoechstleistungen",
         excerpt: "Unsere Sportler zeigen beeindruckende Leistungen auf der Weltbühne.",
         content: "",
-        featured_image_url: "https://images.unsplash.com/photo-1461896836934- voices?w=800&h=500&fit=crop",
+        featured_image_url: "https://images.unsplash.com/photo-1461896836934-ffe467d7d22e?w=800&h=500&fit=crop",
         author_id: "2",
         category_id: "4",
         status: "published",
