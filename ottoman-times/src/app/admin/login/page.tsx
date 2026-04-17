@@ -2,25 +2,29 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { signInAction } from "../auth-actions";
 
 export default function LoginPage() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+    const searchParams = useSearchParams();
+    const redirectTo = searchParams.get("redirect") ?? "/admin/dashboard";
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
         setIsLoading(true);
-
-        // Simulate login
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        // For demo purposes, redirect to dashboard
-        window.location.href = "/admin/dashboard";
+        const formData = new FormData(e.currentTarget);
+        formData.set("redirect", redirectTo);
+        const result = await signInAction(formData);
+        if (result?.error) {
+            setError(result.error);
+            setIsLoading(false);
+        }
+        // On success the action triggers a redirect; no state cleanup needed.
     };
 
     return (
@@ -56,10 +60,10 @@ export default function LoginPage() {
                                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                                 <input
                                     type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    name="email"
                                     placeholder="ihre@email.com"
                                     required
+                                    autoComplete="email"
                                     className="w-full pl-10 pr-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ottoman-gold focus:border-transparent"
                                 />
                             </div>
@@ -72,10 +76,10 @@ export default function LoginPage() {
                                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                                 <input
                                     type={showPassword ? "text" : "password"}
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    name="password"
                                     placeholder="••••••••"
                                     required
+                                    autoComplete="current-password"
                                     className="w-full pl-10 pr-12 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ottoman-gold focus:border-transparent"
                                 />
                                 <button
