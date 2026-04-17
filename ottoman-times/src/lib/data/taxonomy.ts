@@ -22,7 +22,7 @@ export async function getAllCategories(): Promise<Category[]> {
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-    if (!isSupabaseConfigured()) return getMockCategoryBySlug(slug);
+    if (!isSupabaseConfigured()) return getMockCategoryBySlug(slug) ?? null;
     try {
         const supabase = await createClient();
         const { data, error } = await supabase
@@ -31,10 +31,10 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
             .eq("slug", slug)
             .maybeSingle();
         if (error) throw error;
-        return (data as unknown as Category) ?? getMockCategoryBySlug(slug);
+        return (data as unknown as Category) ?? getMockCategoryBySlug(slug) ?? null;
     } catch (err) {
         console.warn("[data/categories] slug fallback", err);
-        return getMockCategoryBySlug(slug);
+        return getMockCategoryBySlug(slug) ?? null;
     }
 }
 
@@ -55,7 +55,7 @@ export async function getAllAuthors(): Promise<Author[]> {
 }
 
 export async function getAuthorById(id: string): Promise<Author | null> {
-    if (!isSupabaseConfigured()) return getMockAuthorById(id);
+    if (!isSupabaseConfigured()) return getMockAuthorById(id) ?? null;
     try {
         const supabase = await createClient();
         const { data, error } = await supabase
@@ -64,9 +64,9 @@ export async function getAuthorById(id: string): Promise<Author | null> {
             .eq("id", id)
             .maybeSingle();
         if (error) throw error;
-        return (data as unknown as Author) ?? getMockAuthorById(id);
+        return (data as unknown as Author) ?? getMockAuthorById(id) ?? null;
     } catch (err) {
         console.warn("[data/authors] id fallback", err);
-        return getMockAuthorById(id);
+        return getMockAuthorById(id) ?? null;
     }
 }

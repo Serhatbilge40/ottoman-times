@@ -21,15 +21,20 @@ export function ShareButtons({ title, url, description, variant = "row" }: Share
     };
 
     const handleNative = useCallback(async () => {
-        if (typeof navigator !== "undefined" && "share" in navigator) {
+        if (typeof navigator === "undefined") return;
+        if ("share" in navigator) {
             try {
-                await navigator.share({ title, text: description, url: shareUrl });
+                await (navigator as Navigator).share({ title, text: description, url: shareUrl });
+                return;
             } catch {
-                // user cancelled — ignore
+                // user cancelled — fall through to copy
             }
-        } else {
+        }
+        try {
             await navigator.clipboard.writeText(shareUrl);
             showToast("Link kopiert");
+        } catch {
+            /* ignore */
         }
     }, [title, description, shareUrl]);
 

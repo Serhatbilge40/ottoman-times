@@ -39,7 +39,7 @@ export async function getPublishedArticles(limit = 20): Promise<ArticleWithAutho
 
 export async function getArticleBySlug(slug: string): Promise<ArticleWithAuthor | null> {
     if (!isSupabaseConfigured()) {
-        return getMockArticleBySlug(slug);
+        return getMockArticleBySlug(slug) ?? null;
     }
     try {
         const supabase = await createClient();
@@ -49,10 +49,10 @@ export async function getArticleBySlug(slug: string): Promise<ArticleWithAuthor 
             .eq("slug", slug)
             .maybeSingle();
         if (error) throw error;
-        return (data as unknown as ArticleWithAuthor) ?? getMockArticleBySlug(slug);
+        return (data as unknown as ArticleWithAuthor) ?? getMockArticleBySlug(slug) ?? null;
     } catch (err) {
         console.warn("[data/articles] fallback for slug", slug, err);
-        return getMockArticleBySlug(slug);
+        return getMockArticleBySlug(slug) ?? null;
     }
 }
 
