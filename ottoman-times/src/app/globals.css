@@ -578,3 +578,136 @@ h6 {
     color: black;
   }
 }
+
+/* ============================================================
+   Enhanced Ottoman ornamental styles
+   ============================================================ */
+
+/* Arabesque frame — subtle decorative border around content blocks */
+.arabesque-frame {
+  position: relative;
+  padding: 1.5rem;
+  background: var(--background);
+  border: 1px solid rgba(218, 165, 32, 0.25);
+}
+
+.arabesque-frame::before,
+.arabesque-frame::after {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.arabesque-frame::before {
+  top: -1px;
+  left: -1px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1 L 29 1 L 29 29' fill='none' stroke='%23DAA520' stroke-width='1.5'/%3E%3Cpath d='M1 6 Q 10 6 10 15 Q 10 20 18 20 Q 25 20 25 28' fill='none' stroke='%23DAA520' stroke-width='1'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23DAA520'/%3E%3C/svg%3E");
+}
+
+.arabesque-frame::after {
+  bottom: -1px;
+  right: -1px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='rotate(180 15 15)'%3E%3Cpath d='M1 1 L 29 1 L 29 29' fill='none' stroke='%23DAA520' stroke-width='1.5'/%3E%3Cpath d='M1 6 Q 10 6 10 15 Q 10 20 18 20 Q 25 20 25 28' fill='none' stroke='%23DAA520' stroke-width='1'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23DAA520'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* İznik tile pattern — richer, animated variant */
+.iznik-pattern {
+  height: 8px;
+  background:
+    linear-gradient(90deg,
+      var(--ottoman-turquoise) 0,
+      var(--ottoman-turquoise) 20px,
+      var(--ottoman-gold) 20px,
+      var(--ottoman-gold) 30px,
+      var(--ottoman-red) 30px,
+      var(--ottoman-red) 50px,
+      var(--ottoman-gold) 50px,
+      var(--ottoman-gold) 60px,
+      var(--ottoman-turquoise) 60px,
+      var(--ottoman-turquoise) 80px);
+  background-size: 80px 100%;
+  opacity: 0.8;
+}
+
+/* Calligraphy-style headline accent */
+.calligraphy-accent {
+  position: relative;
+  display: inline-block;
+}
+
+.calligraphy-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 8px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q 25 0 50 4 T 100 4 T 150 4 T 200 4' fill='none' stroke='%23DAA520' stroke-width='1.5'/%3E%3Ccircle cx='25' cy='4' r='1.5' fill='%23DAA520'/%3E%3Ccircle cx='100' cy='4' r='1.5' fill='%23DAA520'/%3E%3Ccircle cx='175' cy='4' r='1.5' fill='%23DAA520'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Reading progress bar at top of viewport */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ottoman-red), var(--ottoman-gold));
+  z-index: 100;
+  transition: width 0.1s ease-out;
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(218, 165, 32, 0.5);
+}
+
+/* Toast notification */
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, 20px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--charcoal);
+  color: var(--ottoman-ivory);
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--ottoman-gold);
+  z-index: 60;
+  animation: toast-in 0.25s ease-out;
+  font-weight: 500;
+}
+
+/* Skeleton loader */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--border) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+html.dark .arabesque-frame {
+  background: #1a1a1a;
+  border-color: rgba(218, 165, 32, 0.3);
+}
