@@ -16,8 +16,13 @@ export async function middleware(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key || url.includes("your-project")) {
-        // Supabase unconfigured: allow access for local preview.
-        return NextResponse.next();
+        // Supabase unconfigured: require the opaque demo cookie set by the
+        // sign-in server action. This keeps admin routes gated in demo mode.
+        const demo = request.cookies.get("ottoman-demo-auth")?.value;
+        if (demo === "1") return NextResponse.next();
+        const loginUrl = new URL("/admin/login", request.url);
+        loginUrl.searchParams.set("redirect", pathname);
+        return NextResponse.redirect(loginUrl);
     }
 
     const response = NextResponse.next();
