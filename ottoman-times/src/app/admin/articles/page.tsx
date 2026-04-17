@@ -1,233 +1,208 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import {
-    Plus,
-    Search,
-    Filter,
-    MoreVertical,
-    Edit,
-    Trash2,
-    Eye,
-    Calendar,
-} from "lucide-react";
+import { Plus, FileText, Eye, TrendingUp, Star, Zap } from "lucide-react";
+import { getStore } from "@/lib/cms/store";
+import { getSessionUser } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
+import { ArticleListActions } from "./ArticleListActions";
+import { format } from "date-fns";
+import { de } from "date-fns/locale";
 
-const mockArticles = [
-    {
-        id: "1",
-        title: "Historische Entdeckung: Neue Funde im Topkapı-Palast",
-        category: "Kultur",
-        author: "Ahmet Yılmaz",
-        status: "published" as const,
-        views: 1542,
-        publishedAt: "06.01.2026, 14:30",
-    },
-    {
-        id: "2",
-        title: "Wirtschaftsbeziehungen: Neue Handelsabkommen stärken Kooperation",
-        category: "Wirtschaft",
-        author: "Fatma Demir",
-        status: "published" as const,
-        views: 823,
-        publishedAt: "06.01.2026, 10:15",
-    },
-    {
-        id: "3",
-        title: "Politische Analyse: Die Zukunft der diplomatischen Beziehungen",
-        category: "Politik",
-        author: "Ahmet Yılmaz",
-        status: "draft" as const,
-        views: 0,
-        publishedAt: null,
-    },
-    {
-        id: "4",
-        title: "Sportliche Höchstleistungen bei internationalen Wettkämpfen",
-        category: "Sport",
-        author: "Fatma Demir",
-        status: "scheduled" as const,
-        views: 0,
-        publishedAt: "07.01.2026, 09:00",
-    },
-    {
-        id: "5",
-        title: "Internationale Beziehungen: Neue Kooperationen angekündigt",
-        category: "International",
-        author: "Ahmet Yılmaz",
-        status: "published" as const,
-        views: 934,
-        publishedAt: "05.01.2026, 16:45",
-    },
-];
+export const dynamic = "force-dynamic";
 
-type ArticleStatus = "published" | "draft" | "scheduled";
+interface SearchParams {
+    status?: string;
+    q?: string;
+    category?: string;
+    created?: string;
+    error?: string;
+}
 
-const statusConfig: Record<ArticleStatus, { label: string; className: string }> = {
-    published: { label: "Veröffentlicht", className: "bg-green-100 text-green-800" },
-    draft: { label: "Entwurf", className: "bg-yellow-100 text-yellow-800" },
-    scheduled: { label: "Geplant", className: "bg-blue-100 text-blue-800" },
-};
+export default async function AdminArticlesPage({
+    searchParams,
+}: {
+    searchParams: Promise<SearchParams>;
+}) {
+    const user = await getSessionUser();
+    if (!user) redirect("/admin/login?redirect=/admin/articles");
 
-export default function ArticlesPage() {
-    const [searchQuery, setSearchQuery] = useState("");
-    const [statusFilter, setStatusFilter] = useState<ArticleStatus | "all">("all");
-    const [showDropdown, setShowDropdown] = useState<string | null>(null);
+    const sp = await searchParams;
+    const store = getStore();
 
-    const filteredArticles = mockArticles.filter((article) => {
-        const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesStatus = statusFilter === "all" || article.status === statusFilter;
-        return matchesSearch && matchesStatus;
-    });
+    let articles = [...store.articles];
+    if (sp.status && sp.status !== "all") {
+        articles = articles.filter((a) => a.status === sp.status);
+    }
+    if (sp.category) {
+        articles = articles.filter((a) => a.category?.slug === sp.category);
+    }
+    if (sp.q) {
+        const q = sp.q.toLowerCase();
+        articles = articles.filter(
+            (a) => a.title.toLowerCase().includes(q) || (a.excerpt ?? "").toLowerCase().includes(q)
+        );
+    }
+    articles.sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? ""));
+
+    const counts = {
+        all: store.articles.length,
+        published: store.articles.filter((a) => a.status === "published").length,
+        draft: store.articles.filter((a) => a.status === "draft").length,
+        archived: store.articles.filter((a) => a.status === "archived").length,
+    };
 
     return (
-        <div className="p-6 lg:p-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h1 className="font-serif text-3xl font-bold">Artikel</h1>
-                    <p className="text-muted-foreground">
-                        Verwalten Sie alle Ihre Artikel
+                    <h1 className="font-serif text-3xl font-bold text-ottoman-red">Artikel</h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        {counts.all} Artikel · {counts.published} veröffentlicht · {counts.draft} Entwürfe
                     </p>
                 </div>
                 <Link
                     href="/admin/articles/new"
-                    className="btn-primary inline-flex items-center gap-2"
+                    className="inline-flex items-center gap-2 rounded-lg bg-ottoman-red px-4 py-2 text-sm font-semibold text-white hover:bg-ottoman-red-dark transition-colors"
                 >
-                    <Plus size={18} />
+                    <Plus size={16} />
                     Neuer Artikel
                 </Link>
             </div>
 
-            {/* Filters */}
-            <div className="bg-white rounded-lg border border-border p-4 mb-6">
-                <div className="flex flex-col sm:flex-row gap-4">
-                    {/* Search */}
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Artikel suchen..."
-                            className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ottoman-gold focus:border-transparent"
-                        />
-                    </div>
-
-                    {/* Status Filter */}
-                    <div className="flex items-center gap-2">
-                        <Filter size={18} className="text-muted-foreground" />
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value as ArticleStatus | "all")}
-                            className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ottoman-gold focus:border-transparent"
-                        >
-                            <option value="all">Alle Status</option>
-                            <option value="published">Veröffentlicht</option>
-                            <option value="draft">Entwürfe</option>
-                            <option value="scheduled">Geplant</option>
-                        </select>
-                    </div>
+            {sp.created && (
+                <div className="mb-4 rounded border border-ottoman-green/40 bg-ottoman-green/10 p-3 text-sm text-ottoman-green">
+                    Artikel wurde erstellt.
                 </div>
+            )}
+            {sp.error && (
+                <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+                    Fehler: {sp.error}
+                </div>
+            )}
+
+            <form className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-white p-4">
+                <input
+                    type="search"
+                    name="q"
+                    defaultValue={sp.q ?? ""}
+                    placeholder="Suchen nach Titel…"
+                    className="flex-1 min-w-[200px] rounded border border-border px-3 py-2 text-sm focus:border-ottoman-gold focus:outline-none"
+                />
+                <select name="status" defaultValue={sp.status ?? "all"} className="rounded border border-border px-3 py-2 text-sm">
+                    <option value="all">Alle Status</option>
+                    <option value="published">Veröffentlicht</option>
+                    <option value="draft">Entwurf</option>
+                    <option value="scheduled">Geplant</option>
+                    <option value="archived">Archiviert</option>
+                </select>
+                <select name="category" defaultValue={sp.category ?? ""} className="rounded border border-border px-3 py-2 text-sm">
+                    <option value="">Alle Kategorien</option>
+                    {store.categories.map((c) => (
+                        <option key={c.id} value={c.slug}>
+                            {c.name}
+                        </option>
+                    ))}
+                </select>
+                <button type="submit" className="rounded bg-ottoman-turquoise px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+                    Filtern
+                </button>
+            </form>
+
+            <div className="rounded-lg border border-border bg-white overflow-hidden">
+                <table className="w-full text-sm">
+                    <thead className="bg-muted text-left">
+                        <tr>
+                            <th className="px-4 py-3 font-semibold">Titel</th>
+                            <th className="px-4 py-3 font-semibold hidden md:table-cell">Kategorie</th>
+                            <th className="px-4 py-3 font-semibold hidden lg:table-cell">Autor</th>
+                            <th className="px-4 py-3 font-semibold">Status</th>
+                            <th className="px-4 py-3 font-semibold hidden lg:table-cell">Aktualisiert</th>
+                            <th className="px-4 py-3 font-semibold text-right">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                        {articles.length === 0 && (
+                            <tr>
+                                <td colSpan={6} className="px-4 py-16 text-center text-muted-foreground">
+                                    <FileText className="mx-auto mb-3 h-10 w-10 opacity-40" />
+                                    Keine Artikel gefunden.
+                                </td>
+                            </tr>
+                        )}
+                        {articles.map((a) => (
+                            <tr key={a.id} className="hover:bg-muted/40 transition-colors">
+                                <td className="px-4 py-3">
+                                    <div className="flex items-start gap-2">
+                                        {a.is_featured && <Star size={14} className="mt-1 shrink-0 text-ottoman-gold" />}
+                                        {a.is_breaking && <Zap size={14} className="mt-1 shrink-0 text-ottoman-red" />}
+                                        <div>
+                                            <Link href={`/admin/articles/${a.id}/edit`} className="font-medium hover:text-ottoman-red">
+                                                {a.title}
+                                            </Link>
+                                            <p className="text-xs text-muted-foreground truncate max-w-md">/{a.slug}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td className="px-4 py-3 hidden md:table-cell">
+                                    {a.category ? (
+                                        <span
+                                            className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-white"
+                                            style={{ backgroundColor: a.category.color ?? "#8B0000" }}
+                                        >
+                                            {a.category.name}
+                                        </span>
+                                    ) : (
+                                        <span className="text-xs text-muted-foreground">—</span>
+                                    )}
+                                </td>
+                                <td className="px-4 py-3 hidden lg:table-cell">{a.author?.full_name ?? "—"}</td>
+                                <td className="px-4 py-3">
+                                    <StatusBadge status={a.status} />
+                                </td>
+                                <td className="px-4 py-3 hidden lg:table-cell text-xs text-muted-foreground">
+                                    {a.updated_at ? format(new Date(a.updated_at), "dd.MM.yyyy HH:mm", { locale: de }) : "—"}
+                                </td>
+                                <td className="px-4 py-3 text-right">
+                                    <ArticleListActions id={a.id} slug={a.slug} status={a.status} />
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
 
-            {/* Articles Table */}
-            <div className="bg-white rounded-lg border border-border overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-muted/50 border-b border-border">
-                            <tr>
-                                <th className="text-left px-6 py-3 text-sm font-semibold">Titel</th>
-                                <th className="text-left px-6 py-3 text-sm font-semibold">Kategorie</th>
-                                <th className="text-left px-6 py-3 text-sm font-semibold">Autor</th>
-                                <th className="text-left px-6 py-3 text-sm font-semibold">Status</th>
-                                <th className="text-left px-6 py-3 text-sm font-semibold">Aufrufe</th>
-                                <th className="text-left px-6 py-3 text-sm font-semibold">Datum</th>
-                                <th className="text-right px-6 py-3 text-sm font-semibold">Aktionen</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            {filteredArticles.map((article) => (
-                                <tr key={article.id} className="hover:bg-muted/30 transition-colors">
-                                    <td className="px-6 py-4">
-                                        <Link
-                                            href={`/admin/articles/${article.id}/edit`}
-                                            className="font-medium hover:text-ottoman-red transition-colors line-clamp-1"
-                                        >
-                                            {article.title}
-                                        </Link>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-muted-foreground">
-                                        {article.category}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-muted-foreground">
-                                        {article.author}
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <span className={`px-2 py-1 rounded text-xs font-medium ${statusConfig[article.status].className}`}>
-                                            {statusConfig[article.status].label}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-muted-foreground">
-                                        {article.views > 0 ? article.views.toLocaleString() : "-"}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-muted-foreground">
-                                        {article.publishedAt ? (
-                                            <span className="flex items-center gap-1">
-                                                <Calendar size={14} />
-                                                {article.publishedAt}
-                                            </span>
-                                        ) : (
-                                            "-"
-                                        )}
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <div className="relative inline-block">
-                                            <button
-                                                onClick={() => setShowDropdown(showDropdown === article.id ? null : article.id)}
-                                                className="p-2 hover:bg-muted rounded-lg transition-colors"
-                                            >
-                                                <MoreVertical size={16} />
-                                            </button>
-                                            {showDropdown === article.id && (
-                                                <div className="absolute right-0 mt-1 w-40 bg-white border border-border rounded-lg shadow-lg z-10">
-                                                    <Link
-                                                        href={`/admin/articles/${article.id}/edit`}
-                                                        className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted transition-colors"
-                                                    >
-                                                        <Edit size={14} />
-                                                        Bearbeiten
-                                                    </Link>
-                                                    {article.status === "published" && (
-                                                        <Link
-                                                            href={`/article/${article.id}`}
-                                                            className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted transition-colors"
-                                                        >
-                                                            <Eye size={14} />
-                                                            Ansehen
-                                                        </Link>
-                                                    )}
-                                                    <button
-                                                        className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors w-full"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                        Löschen
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Card icon={<Eye className="text-ottoman-turquoise" />} label="Gesamtaufrufe">
+                    {store.articles.reduce((s, a) => s + (a.views_count ?? 0), 0).toLocaleString("de-DE")}
+                </Card>
+                <Card icon={<TrendingUp className="text-ottoman-green" />} label="Veröffentlicht">
+                    {counts.published}
+                </Card>
+                <Card icon={<FileText className="text-ottoman-gold" />} label="Entwürfe">
+                    {counts.draft}
+                </Card>
+            </div>
+        </div>
+    );
+}
 
-                {filteredArticles.length === 0 && (
-                    <div className="text-center py-12">
-                        <p className="text-muted-foreground">Keine Artikel gefunden</p>
-                    </div>
-                )}
+function StatusBadge({ status }: { status: string }) {
+    const map: Record<string, { label: string; cls: string }> = {
+        published: { label: "Veröffentlicht", cls: "bg-ottoman-green/15 text-ottoman-green" },
+        draft: { label: "Entwurf", cls: "bg-ottoman-gold/20 text-[#8a6a12]" },
+        scheduled: { label: "Geplant", cls: "bg-ottoman-turquoise/15 text-ottoman-turquoise" },
+        archived: { label: "Archiviert", cls: "bg-muted text-muted-foreground" },
+    };
+    const m = map[status] ?? map.draft;
+    return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${m.cls}`}>{m.label}</span>;
+}
+
+function Card({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+    return (
+        <div className="rounded-lg border border-border bg-white p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">{icon}</div>
+            <div>
+                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="text-lg font-bold">{children}</p>
             </div>
         </div>
     );
